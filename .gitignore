@@ -1,5 +1,7 @@
 # Dependencies & build outputs
 node_modules/
+.venv/
+__pycache__/
 dist/
 coverage/
 exports/
