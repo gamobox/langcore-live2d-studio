@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "airi",
+  "creator": {
+    "name": "Airi (Local)",
+    "url": "https://example.invalid/airi"
+  },
+  "order": 13,
+  "accent": "#EC4899",
+  "assetBase": "./characters/airi",
+  "rig": "rig.json",
+  "avatar": {
+    "candidates": [
+      "avatar.png",
+      "parts/face_base.png"
+    ],
+    "badgeStyle": "portrait"
+  },
+  "render": {
+    "bangsShadow": {
+      "alpha": 0.14,
+      "offsetY": 8
+    }
+  },
+  "license": "All Rights Reserved",
+  "i18n": {
+    "ja": {
+      "name": "アイリ",
+      "studioTitle": "アイリ Studio",
+      "tagline": "猫耳メイド · 47パーツ",
+      "featureHint": "猫耳・アホ毛・尻尾・後ろリボンの多段揺れ＆ウインク・八重歯スマイル対応",
+      "keywords": "アイリ airi 猫耳 メイド リグ キャラ切替"
+    },
+    "en": {
+      "name": "Airi",
+      "studioTitle": "Airi Studio",
+      "tagline": "Cat-Ear Maid · 47 Parts",
+      "featureHint": "Springy cat ears, ahoge, curving tail, apron & fang-smile rig",
+      "keywords": "airi cat maid rig switch character"
+    },
+    "zh-CN": {
+      "name": "艾莉",
+      "studioTitle": "艾莉 Studio",
+      "tagline": "猫耳女仆 · 47 件精模",
+      "featureHint": "猫耳、呆毛、猫尾、腰后飘带多段物理与微笑闭眼联动",
+      "keywords": "艾莉 airi 猫耳 女仆 切换角色 switch character"
+    },
+    "zh-TW": {
+      "name": "艾莉",
+      "studioTitle": "艾莉 Studio",
+      "tagline": "貓耳女僕 · 47 件精模",
+      "featureHint": "貓耳、呆毛、貓尾、腰後飄帶多段物理與微笑閉眼聯動",
+      "keywords": "艾莉 airi 貓耳 女僕 切換角色 switch character"
+    },
+    "ko": {
+      "name": "아이리",
+      "studioTitle": "아이리 Studio",
+      "tagline": "고양이 귀 메이드 · 47파츠",
+      "featureHint": "고양이 귀·아호게·꼬리·허리 리본 물리 및 미소 표정 연동",
+      "keywords": "아이리 airi 고양이 귀 메이드 캐릭터 전환"
+    }
+  }
+}
