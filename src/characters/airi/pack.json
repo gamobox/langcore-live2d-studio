@@ -18,44 +18,97 @@
   },
   "render": {
     "bangsShadow": {
-      "alpha": 0.14,
-      "offsetY": 8
+      "alpha": 0,
+      "offsetY": 0
+    },
+    "eyeGaze": {
+      "irisX": 6.8,
+      "irisUpY": 4.2,
+      "irisDownY": 4.8,
+      "pupilX": 10.2,
+      "pupilUpY": 6.2,
+      "pupilDownY": 5.6,
+      "highlightMainX": 10.2,
+      "highlightMainY": 6,
+      "highlightSubX": 6.8,
+      "highlightSubY": 4.2
     }
   },
+  "props": [
+    {
+      "id": "face_tears",
+      "icon": "💧",
+      "attach": "head",
+      "label": {
+        "zh-CN": "泪眼",
+        "zh-TW": "淚眼",
+        "en": "Tears",
+        "ja": "涙",
+        "ko": "눈물"
+      },
+      "keywords": "涙 泣く tears cry 泪眼 哭"
+    },
+    {
+      "id": "face_gloom",
+      "icon": "😰",
+      "attach": "head",
+      "label": {
+        "zh-CN": "黑线",
+        "zh-TW": "黑線",
+        "en": "Gloom Lines",
+        "ja": "青ざめ線",
+        "ko": "먹구름 선"
+      },
+      "keywords": "青ざめ ガーン 縦線 gloom lines disgust 黑线"
+    },
+    {
+      "id": "face_blush_heavy",
+      "icon": "💗",
+      "attach": "head",
+      "label": {
+        "zh-CN": "强泛红",
+        "zh-TW": "強泛紅",
+        "en": "Heavy Blush",
+        "ja": "強赤面",
+        "ko": "진한 홍조"
+      },
+      "keywords": "赤面 照れ チーク blush shy 泛红 害羞"
+    }
+  ],
   "license": "All Rights Reserved",
   "i18n": {
     "ja": {
       "name": "アイリ",
       "studioTitle": "アイリ Studio",
-      "tagline": "猫耳メイド · 47パーツ",
+      "tagline": "猫耳メイド · 53パーツ",
       "featureHint": "猫耳・アホ毛・尻尾・後ろリボンの多段揺れ＆ウインク・八重歯スマイル対応",
       "keywords": "アイリ airi 猫耳 メイド リグ キャラ切替"
     },
     "en": {
       "name": "Airi",
       "studioTitle": "Airi Studio",
-      "tagline": "Cat-Ear Maid · 47 Parts",
+      "tagline": "Cat-Ear Maid · 53 Parts",
       "featureHint": "Springy cat ears, ahoge, curving tail, apron & fang-smile rig",
       "keywords": "airi cat maid rig switch character"
     },
     "zh-CN": {
       "name": "艾莉",
       "studioTitle": "艾莉 Studio",
-      "tagline": "猫耳女仆 · 47 件精模",
+      "tagline": "猫耳女仆 · 53 件精模",
       "featureHint": "猫耳、呆毛、猫尾、腰后飘带多段物理与微笑闭眼联动",
       "keywords": "艾莉 airi 猫耳 女仆 切换角色 switch character"
     },
     "zh-TW": {
       "name": "艾莉",
       "studioTitle": "艾莉 Studio",
-      "tagline": "貓耳女僕 · 47 件精模",
+      "tagline": "貓耳女僕 · 53 件精模",
       "featureHint": "貓耳、呆毛、貓尾、腰後飄帶多段物理與微笑閉眼聯動",
       "keywords": "艾莉 airi 貓耳 女僕 切換角色 switch character"
     },
     "ko": {
       "name": "아이리",
       "studioTitle": "아이리 Studio",
-      "tagline": "고양이 귀 메이드 · 47파츠",
+      "tagline": "고양이 귀 메이드 · 53파츠",
       "featureHint": "고양이 귀·아호게·꼬리·허리 리본 물리 및 미소 표정 연동",
       "keywords": "아이리 airi 고양이 귀 메이드 캐릭터 전환"
     }

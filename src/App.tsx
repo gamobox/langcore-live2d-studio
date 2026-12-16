@@ -268,7 +268,7 @@ const DEFAULT_PHYSICS_CONFIG: PhysicsConfig = {
   enabled: true,
   hairStiffness: 1.0,
   hairDamping: 0.72,
-  eyeJellyIntensity: 1.15,
+  eyeJellyIntensity: 0.2,
   clothIntensity: 1.15,
   earBounce: 1.1,
   bustIntensity: 1.0,

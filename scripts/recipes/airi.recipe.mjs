@@ -124,10 +124,63 @@ const packJson = {
   },
   render: {
     bangsShadow: {
-      alpha: 0.14,
-      offsetY: 8,
+      alpha: 0,
+      offsetY: 0,
+    },
+    eyeGaze: {
+      irisX: 6.8,
+      irisUpY: 4.2,
+      irisDownY: 4.8,
+      pupilX: 10.2,
+      pupilUpY: 6.2,
+      pupilDownY: 5.6,
+      highlightMainX: 10.2,
+      highlightMainY: 6.0,
+      highlightSubX: 6.8,
+      highlightSubY: 4.2,
     },
   },
+  props: [
+    {
+      id: 'face_tears',
+      icon: '💧',
+      attach: 'head',
+      label: {
+        'zh-CN': '泪眼',
+        'zh-TW': '淚眼',
+        en: 'Tears',
+        ja: '涙',
+        ko: '눈물',
+      },
+      keywords: '涙 泣く tears cry 泪眼 哭',
+    },
+    {
+      id: 'face_gloom',
+      icon: '😰',
+      attach: 'head',
+      label: {
+        'zh-CN': '黑线',
+        'zh-TW': '黑線',
+        en: 'Gloom Lines',
+        ja: '青ざめ線',
+        ko: '먹구름 선',
+      },
+      keywords: '青ざめ ガーン 縦線 gloom lines disgust 黑线',
+    },
+    {
+      id: 'face_blush_heavy',
+      icon: '💗',
+      attach: 'head',
+      label: {
+        'zh-CN': '强泛红',
+        'zh-TW': '強泛紅',
+        en: 'Heavy Blush',
+        ja: '強赤面',
+        ko: '진한 홍조',
+      },
+      keywords: '赤面 照れ チーク blush shy 泛红 害羞',
+    },
+  ],
   license: 'All Rights Reserved',
   i18n: {
     ja: {

@@ -352,7 +352,7 @@ export const PARAM_DEFINITIONS: ParamDefinition[] = [
   { id: 'ParamBrowRForm', label: 'Right Brow Arch', labelZh: '右眉弯曲', group: 'brows', min: -1, max: 1, defaultValue: 0, step: 0.01 },
 
   // Mouth
-  { id: 'ParamMouthOpenY', label: 'Mouth Open', labelZh: '张口幅度', group: 'mouth', min: 0, max: 1, defaultValue: 0, step: 0.01 },
+  { id: 'ParamMouthOpenY', label: 'Mouth Open', labelZh: '张口幅度', group: 'mouth', min: 0, max: 1, defaultValue: 0.5, step: 0.01 },
   { id: 'ParamMouthForm', label: 'Mouth Form', labelZh: '嘴角弧度', group: 'mouth', min: -1, max: 1, defaultValue: 0.25, step: 0.01 },
   { id: 'ParamMouthFunnel', label: 'Mouth Funnel', labelZh: '圆唇 (O)', group: 'mouth', min: 0, max: 1, defaultValue: 0, step: 0.01 },
   { id: 'ParamMouthPucker', label: 'Mouth Pucker', labelZh: '嘟嘴 (U)', group: 'mouth', min: 0, max: 1, defaultValue: 0, step: 0.01 },
@@ -432,7 +432,7 @@ export const EXPRESSION_PRESETS: ExpressionPreset[] = [
       ParamBrowRAngle: 0,
       ParamBrowLForm: 0,
       ParamBrowRForm: 0,
-      ParamMouthOpenY: 0,
+      ParamMouthOpenY: 0.5,
       ParamMouthForm: 0.25,
       ParamMouthFunnel: 0,
       ParamMouthPucker: 0,
