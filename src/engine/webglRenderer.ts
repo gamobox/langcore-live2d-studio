@@ -57,6 +57,12 @@ import {
   isHead9AxisEligiblePart,
 } from './partRole';
 import {
+  bindMeshToCurvedTailSpine,
+  buildCurvedTailSpine,
+  updateCurvedTailSpineFrame,
+  type CurvedTailSpine,
+} from './tailSpine';
+import {
   HEAD_9_AXIS_GROUP_IDS,
   computeHead9AxisBounds,
   evaluateAngleOpacity,
@@ -654,6 +660,7 @@ interface TailSpineMetrics {
   perpX: number;
   perpY: number;
   maxProj: number;
+  curved: CurvedTailSpine | null;
 }
 
 interface UnifiedRigAnchors {
@@ -769,6 +776,11 @@ interface LoadedPart {
    * inward normal there, [d, nx, ny]; set when render.mouthLine keeps the line's width.
    */
   lineDist: Float32Array | null;
+  /**
+   * Per vertex: curved tail spine binding `[s, d, tOver]` for `PartRole.WHALE_TAIL` parts when
+   * the rig defines an authored `tailSpine` polyline.
+   */
+  tailBind: Float32Array | null;
   // Live per-frame shader outputs stored in-place (zero object/Map allocation)
   liveOpacity: number;
   liveLedGlow: number;
@@ -1195,6 +1207,7 @@ function computeUnifiedAnchors(
 
   // Unified Whale Tail Spine across all whale_tail* segments (0.00px seam!)
   const tailParts = parts.filter((p) => p.role === PartRole.WHALE_TAIL);
+  const curvedTail = manifest.tailSpine ? buildCurvedTailSpine(manifest.tailSpine) : null;
   let tailSpine: TailSpineMetrics = {
     rootX: W * 0.5,
     rootY: H * 0.7,
@@ -1203,6 +1216,7 @@ function computeUnifiedAnchors(
     perpX: 1,
     perpY: 0,
     maxProj: 1,
+    curved: curvedTail,
   };
   if (tailParts.length > 0) {
     const rootPart =
@@ -1240,7 +1254,7 @@ function computeUnifiedAnchors(
     if (cX1 > maxProj) maxProj = cX1;
     if (cX2 > maxProj) maxProj = cX2;
     if (cX3 > maxProj) maxProj = cX3;
-    tailSpine = { rootX: rX, rootY: rY, dirX, dirY, perpX, perpY, maxProj };
+    tailSpine = { rootX: rX, rootY: rY, dirX, dirY, perpX, perpY, maxProj, curved: curvedTail };
   }
 
   const skirtPart = partMap.get('skirt_pleated');
@@ -1985,6 +1999,7 @@ export class Live2DWebGLRenderer {
               ? readAlpha(img)
               : null,
           lineDist: null,
+          tailBind: null,
           liveOpacity: meta.opacity,
           liveLedGlow: 0,
           liveCheekBlush: 0,
@@ -2078,6 +2093,16 @@ export class Live2DWebGLRenderer {
     const hasDynamicZShift = newParts.some((p) => p.meta.zShiftByAngleX !== undefined);
     const hasBangsZShift = allBangsParts.some((p) => p.meta.zShiftByAngleX !== undefined);
     const anchors = computeUnifiedAnchors(manifest, newParts, newPartMap);
+    if (anchors.tailSpine.curved) {
+      for (let i = 0; i < newParts.length; i++) {
+        if (newParts[i].role === PartRole.WHALE_TAIL) {
+          newParts[i].tailBind = bindMeshToCurvedTailSpine(
+            anchors.tailSpine.curved,
+            newParts[i].basePositions
+          );
+        }
+      }
+    }
 
     const newEntry: CachedRigEntry = {
       key: cacheKey,
@@ -2206,6 +2231,8 @@ export class Live2DWebGLRenderer {
       changed ||
       p.ParamEyeStarry > 0.001 ||
       Math.abs(p.ParamTailSway) > 0.002 ||
+      Math.abs(p.ParamTailBase) > 0.002 ||
+      Math.abs(p.ParamTailMid) > 0.002 ||
       this.hasVisibleAnimatedProp
     );
   }
@@ -2864,7 +2891,22 @@ export class Live2DWebGLRenderer {
       this.fMouthLowerDown
     );
     this.fMouthShiftX = this.fMouthX * 7.5;
-    this.fTailTravelActive = Math.abs(p.ParamTailSway) > 0.002;
+    this.fTailTravelActive =
+      Math.abs(p.ParamTailSway) > 0.002 ||
+      Math.abs(p.ParamTailBase) > 0.002 ||
+      Math.abs(p.ParamTailMid) > 0.002;
+    if (anchors.tailSpine.curved) {
+      updateCurvedTailSpineFrame(
+        anchors.tailSpine.curved,
+        p.ParamTailBase || 0,
+        p.ParamTailMid || 0,
+        p.ParamTailSway || 0,
+        this.fBx,
+        this.fBreath,
+        timeSec,
+        this.fTailTravelActive
+      );
+    }
 
     // Bust field (amplitudes in px, scaled by the rig's own amount)
     const bust = manifest.bust;
@@ -3377,6 +3419,39 @@ export class Live2DWebGLRenderer {
           break;
         }
         case PartRole.WHALE_TAIL: {
+          const curved = tailSpine.curved;
+          const tailBind = part.tailBind;
+          if (curved && tailBind) {
+            // Arc-length-preserving curved spine skinning driven by 3-stage pendulum lag
+            const bi = (i >>> 1) * 3;
+            const s = tailBind[bi];
+            const d = tailBind[bi + 1];
+            const tOver = tailBind[bi + 2];
+            const K = curved.segments;
+            const fk = s * K;
+            const k0 = fk >= K ? K - 1 : fk <= 0 ? 0 : Math.floor(fk);
+            const fu = fk - k0;
+            const cx = curved.defX[k0] + (curved.defX[k0 + 1] - curved.defX[k0]) * fu;
+            const cy = curved.defY[k0] + (curved.defY[k0 + 1] - curved.defY[k0]) * fu;
+            let tx = curved.defTx[k0] + (curved.defTx[k0 + 1] - curved.defTx[k0]) * fu;
+            let ty = curved.defTy[k0] + (curved.defTy[k0 + 1] - curved.defTy[k0]) * fu;
+            const tLen = Math.hypot(tx, ty);
+            if (tLen > 1e-6) {
+              tx /= tLen;
+              ty /= tLen;
+            }
+            const nx = ty;
+            const ny = -tx;
+            this.evalBodyPointInPlace(
+              cx + tOver * tx + d * nx,
+              cy + tOver * ty + d * ny,
+              0.92,
+              true
+            );
+            x = this.tmpX;
+            y = this.tmpY;
+            break;
+          }
           // Continuous 3-stage S-wave along the shared tail spine across base/mid_1/mid_2/fin_L/fin_R/glow
           // (exact continuity at every overlapping pixel — zero seam, zero glow drift!)
           const proj =

@@ -1,5 +1,5 @@
 import type { Live2DPartMeta, PartRect } from '../types/live2d';
-import type { CharacterId, ParsedRigManifest, RigBustConfig, RigCapabilities } from './types';
+import type { CharacterId, ParsedRigManifest, RigBustConfig, RigCapabilities, RigTailSpineConfig } from './types';
 import { normalizeManifestPartOpacity } from '../engine/eyeLayerOpacity.ts';
 import { isHead9AxisEligiblePart } from '../engine/partRole.ts';
 import {
@@ -132,6 +132,45 @@ export function resolveRigBust(
     amount: 0.6,
     explicit: false,
   };
+}
+
+/**
+ * Resolves an optional `tailSpine` polyline in `rig.json` for curved/J-hooked tail deformation.
+ * Accepts either `{ points: [[x, y], ...], swayScale?: number }` or a bare `[[x, y], ...]` array.
+ * Schema 2 coordinates are canvas pixels; schema 1 coordinates <= 1.5 are normalized to canvas size.
+ */
+export function resolveRigTailSpine(
+  raw: unknown,
+  schema: 1 | 2,
+  canvasWidth: number,
+  canvasHeight: number
+): RigTailSpineConfig | undefined {
+  if (raw === undefined || raw === null || raw === false) return undefined;
+
+  let rawPoints: unknown;
+  let swayScale = 1.0;
+
+  if (Array.isArray(raw)) {
+    rawPoints = raw;
+  } else if (isRecord(raw)) {
+    rawPoints = raw.points;
+    if (raw.swayScale !== undefined) {
+      swayScale = Math.max(0.1, Math.min(2.5, asNumber(raw.swayScale, 'tailSpine.swayScale')));
+    }
+  } else {
+    throw new Error('Invalid "tailSpine" in rig.json: expected an object or array of [x, y] points');
+  }
+
+  if (!Array.isArray(rawPoints) || rawPoints.length < 2) {
+    throw new Error('Invalid "tailSpine.points" in rig.json: expected at least 2 [x, y] points');
+  }
+
+  const points: [number, number][] = rawPoints.map((pt, idx) => {
+    const pair = asPair(pt, `tailSpine.points[${idx}]`);
+    return schema === 2 ? pair : toCanvasPixels(pair, canvasWidth, canvasHeight);
+  });
+
+  return { points, swayScale };
 }
 
 const VALID_HEAD_9_AXIS_POSE_KEYS = new Set<string>(HEAD_9_AXIS_POSE_KEYS);
@@ -815,6 +854,7 @@ export function parseRigManifest(
   );
 
   const head9Axis = resolveRigHead9Axis(raw.head9Axis, parts, canvasWidth, canvasHeight);
+  const tailSpine = resolveRigTailSpine(raw.tailSpine, schema, canvasWidth, canvasHeight);
 
   const hashPayload = [
     packId,
@@ -825,6 +865,13 @@ export function parseRigManifest(
     ...(faceTurn ? [JSON.stringify(faceTurn)] : []),
     neckPivot.join(','),
     bust ? `${bust.left.join(',')}|${bust.right.join(',')}|${bust.radius.join(',')}|${bust.amount}` : 'nobust',
+    ...(tailSpine
+      ? [
+          `ts:${tailSpine.swayScale.toFixed(3)}:${tailSpine.points
+            .map((pt) => `${pt[0].toFixed(1)},${pt[1].toFixed(1)}`)
+            .join(';')}`,
+        ]
+      : []),
     fingerprintHead9Axis(head9Axis),
     parts
       .map(
@@ -867,6 +914,7 @@ export function parseRigManifest(
     mouthCenter,
     parts,
     bust,
+    tailSpine,
     head9Axis,
     capabilities: deriveRigCapabilities(parts, bust, head9Axis),
   };

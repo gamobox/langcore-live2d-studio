@@ -1,6 +1,7 @@
 import type { Creator } from './creator';
 import type { Live2DPartMeta } from '../types/live2d';
 import type { RigHead9AxisConfig } from '../engine/head9Axis';
+import type { RigTailSpineConfig } from '../engine/tailSpine';
 
 declare const CHARACTER_ID_BRAND: unique symbol;
 
@@ -162,8 +163,10 @@ export interface ParsedRigManifest {
   readonly mouthCenter: readonly [number, number];
   readonly parts: Live2DPartMeta[];
   readonly bust: RigBustConfig | null;
+  readonly tailSpine?: RigTailSpineConfig;
   readonly head9Axis: RigHead9AxisConfig | null;
   readonly capabilities: RigCapabilities;
 }
 
 export type { RigHead9AxisConfig } from '../engine/head9Axis';
+export type { RigTailSpineConfig } from '../engine/tailSpine';
